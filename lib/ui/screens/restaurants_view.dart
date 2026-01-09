@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
-
 import '../../models/restaurant.dart';
 import '../theme.dart';
+import '../widgets/resturant_chip.dart';
+import 'restaurant_comments_view.dart';
 
 class RestaurantsView extends StatefulWidget {
   const RestaurantsView({super.key, required this.restaurants});
@@ -13,7 +14,28 @@ class RestaurantsView extends StatefulWidget {
 }
 
 class _RestaurantsViewState extends State<RestaurantsView> {
-  
+  bool isChecked = false;
+  List<Restaurant> restaurants = [];
+
+  List<Restaurant> get list => isChecked ? restaurants.where((r) => r.type.name == "khmer").toList() : restaurants;
+  @override
+  void initState(){
+    restaurants = widget.restaurants;
+    super.initState();
+  }
+  void onTapRestaurant(Restaurant r) async{
+    final ischanged = await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => RestaurantCommentsView(restaurant: r),
+      ),
+    );
+    if(ischanged == null){
+      setState(() {
+        
+      });
+    }
+  }
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -22,7 +44,33 @@ class _RestaurantsViewState extends State<RestaurantsView> {
         title: const Text('Miam'),
       ),
 
-      body: Placeholder(),      // YOUR CODE
+      body: Padding(
+        padding: EdgeInsets.all(20),
+        child: Column(
+          children: [
+            Row(
+              children: [
+                Checkbox(
+                  value: isChecked,
+                  onChanged: (bool? value) {
+                    setState(() {
+                      isChecked = value!;
+                    });
+                  },
+                ),
+              Text("Show only Khmer Restaurant"),
+              ]
+            ),
+            const SizedBox(height: 20),
+            Expanded(
+              child: ListView.builder(
+                itemCount: list.length,
+                itemBuilder: (context, index) => RestaurantItem(restaurant: list[index], onTap: () => onTapRestaurant(list[index]),)
+              ),
+            )
+          ]
+        ),
+      ),      
     );
   }
 }
